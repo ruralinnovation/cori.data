@@ -13,6 +13,9 @@ import { HttpLambdaIntegration } from "aws-cdk-lib/aws-apigatewayv2-integrations
 import { NodejsFunction } from "aws-cdk-lib/aws-lambda-nodejs";
 import { Runtime } from "aws-cdk-lib/aws-lambda";
 import * as logs from "aws-cdk-lib/aws-logs";
+import * as events from "aws-cdk-lib/aws-events";
+import * as targets from "aws-cdk-lib/aws-events-targets";
+import * as sns from "aws-cdk-lib/aws-sns";
 import * as path from "path";
 
 // Buckets the endpoint will vend read-only credentials for. This list is the
@@ -86,7 +89,15 @@ export class VendCredentialsStack extends Stack {
     // The role actually vended to callers. Read-only across ALLOWED_BUCKETS
     // is the ceiling; each vended credential is narrowed further to a single
     // bucket by the inline session policy the handler attaches per-request.
-    const targetRole = new iam.Role(this, "CoriDataS3ReaderRole", {
+    //
+    // Construct id is "...V2" on purpose. The original role
+    // (CoriDataS3ReaderRole2FD5BEC-bEiwJf80ERh6) was deleted outside
+    // CloudFormation on 2026-11-19, as AWS Support required in security case
+    // 179365481700200, after vended credentials were used to probe Bedrock on
+    // 2026-11-02. A new id makes CloudFormation create a fresh role, with a new
+    // name, instead of trying to update the one that no longer exists. Do not
+    // change it back to the old id.
+    const targetRole = new iam.Role(this, "CoriDataS3ReaderRoleV2", {
       assumedBy: new iam.ArnPrincipal(lambdaRole.roleArn),
       maxSessionDuration: Duration.hours(1),
     });
@@ -119,6 +130,17 @@ export class VendCredentialsStack extends Stack {
       new iam.PolicyStatement({
         effect: iam.Effect.DENY,
         notActions: ["s3:GetObject", "s3:ListBucket"],
+        resources: ["*"],
+      })
+    );
+
+    // Redundant with the NotAction deny above, but stated explicitly: these
+    // credentials are public, and Bedrock is what they were abused for.
+    targetRole.addToPolicy(
+      new iam.PolicyStatement({
+        sid: "DenyBedrock",
+        effect: iam.Effect.DENY,
+        actions: ["bedrock:*"],
         resources: ["*"],
       })
     );
@@ -221,6 +243,48 @@ export class VendCredentialsStack extends Stack {
     // ---------------------------------------------------------------------
 
     // ---------------------------------------------------------------------
+    // Alert on misuse
+    //
+    // Legitimate callers only read allowlisted buckets, so any AccessDenied
+    // from a session of the vended role means someone is trying to use the
+    // credentials for something else. Every Bedrock probe on 2026-11-02 was
+    // a denied call like this. Covers CloudTrail management events in
+    // us-east-1, the region this stack is deployed in (Bedrock calls were the
+    // concern; S3 object-level denials are data events and aren't included).
+    //
+    // Subscribers are added outside CloudFormation (`aws sns subscribe`, or
+    // the SNS console), on purpose: a subscription defined here would be
+    // deleted by any later deploy that forgot to pass the address.
+    // ---------------------------------------------------------------------
+
+    const misuseTopic = new sns.Topic(this, "VendedCredentialsMisuseTopic", {
+      displayName: "Vended S3 credentials used for a denied action",
+    });
+
+    const misuseRule = new events.Rule(this, "VendedCredentialsMisuseRule", {
+      description:
+        "AccessDenied from a session of the vended read-only S3 role",
+      eventPattern: {
+        detailType: ["AWS API Call via CloudTrail"],
+        detail: {
+          errorCode: [{ prefix: "AccessDenied" }],
+          userIdentity: {
+            sessionContext: {
+              sessionIssuer: { arn: [targetRole.roleArn] },
+            },
+          },
+        },
+      },
+      targets: [new targets.SnsTopic(misuseTopic)],
+    });
+
+    // In the default ENABLED state a rule never sees read-only management
+    // events (Get*, List*, Describe*), which is most Bedrock reconnaissance,
+    // such as ListFoundationModels. CDK's Rule has no prop for this state.
+    (misuseRule.node.defaultChild as events.CfnRule).state =
+      "ENABLED_WITH_ALL_CLOUDTRAIL_MANAGEMENT_EVENTS";
+
+    // ---------------------------------------------------------------------
     // Outputs
     // ---------------------------------------------------------------------
 
@@ -244,5 +308,10 @@ export class VendCredentialsStack extends Stack {
     });
 
     new CfnOutput(this, "TargetRoleArn", { value: targetRole.roleArn });
+
+    new CfnOutput(this, "MisuseTopicArn", {
+      description: "SNS topic alerted when vended credentials hit AccessDenied",
+      value: misuseTopic.topicArn,
+    });
   }
 }
