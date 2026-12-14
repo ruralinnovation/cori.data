@@ -35,7 +35,7 @@ Maintainer: John Hall <john.hall@ruralinnovation.us>
 Description: CORI meta-package that installs and attaches all cori.data.* companion 
     packages in a single call. Loading cori.data makes functions from 
     cori.data.qcew, cori.data.bds, cori.data.pep, cori.data.bfs, cori.data.bps, 
-    cori.data.hu, cori.data.fcc, cori.data.ipeds, cori.data.s3, and 
+    cori.data.cog, cori.data.hu, cori.data.fcc, cori.data.ipeds, cori.data.s3, and 
     ruraldefinitions immediately available.
 License: file LICENSE
 URL: https://ruralinnovation.github.io/cori.data
@@ -46,6 +46,7 @@ Depends:
   cori.data.bds,
   cori.data.bfs,
   cori.data.bps,
+  cori.data.cog,
   cori.data.fcc,
   cori.data.hu,
   cori.data.ipeds,
@@ -59,6 +60,7 @@ Remotes:
   ruralinnovation/cori.data.bds,
   ruralinnovation/cori.data.bfs,
   ruralinnovation/cori.data.bps,
+  ruralinnovation/cori.data.cog,
   ruralinnovation/cori.data.fcc,
   ruralinnovation/cori.data.hu,
   ruralinnovation/cori.data.ipeds,
@@ -76,6 +78,7 @@ Suggests:
   knitr,
   magick,
   noctua,
+  purrr,
   quarto,
   ragg,
   remotes,
@@ -88,6 +91,8 @@ Suggests:
   systemfonts,
   testthat (>= 3.0.0),
   textshaping,
+  tidyr,
+  tigris,
   withr
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.3
