@@ -52,6 +52,40 @@ New residential construction permits from Census BPS (2000-present)
 - [`get_bps_codebook()`](https://ruralinnovation.github.io/cori.data.bps/reference/get_bps_codebook.html)
   : Get the cori.data.bps variable codebook (from cori.data.bps)
 
+## Census of Governments (COG)
+
+Government finance (revenue, expenditures, taxes, service charges, debt,
+and assets) from the Census of Governments (1967, 1970-2024)
+
+- [`get_government_revenue()`](https://ruralinnovation.github.io/cori.data.cog/reference/get_government_revenue.html)
+  : Get Government Revenue (from cori.data.cog)
+- [`get_government_expenditures()`](https://ruralinnovation.github.io/cori.data.cog/reference/get_government_expenditures.html)
+  : Get Government Expenditures (from cori.data.cog)
+- [`get_government_taxes()`](https://ruralinnovation.github.io/cori.data.cog/reference/get_government_taxes.html)
+  : Get Government Taxes (from cori.data.cog)
+- [`get_government_service_charges()`](https://ruralinnovation.github.io/cori.data.cog/reference/get_government_service_charges.html)
+  : Get Government Service Charges (from cori.data.cog)
+- [`get_government_debt()`](https://ruralinnovation.github.io/cori.data.cog/reference/get_government_debt.html)
+  : Get Government Debt (from cori.data.cog)
+- [`get_government_assets()`](https://ruralinnovation.github.io/cori.data.cog/reference/get_government_assets.html)
+  : Get Government Cash and Security Holdings (from cori.data.cog)
+- [`read_cog()`](https://ruralinnovation.github.io/cori.data.cog/reference/read_cog.html)
+  : Read Census finance indicators (from cori.data.cog)
+- [`read_cog_source()`](https://ruralinnovation.github.io/cori.data.cog/reference/read_cog_source.html)
+  : Read a native Census source table (from cori.data.cog)
+- [`download_cog_snapshot()`](https://ruralinnovation.github.io/cori.data.cog/reference/download_cog_snapshot.html)
+  : Download a prepared Census finance release from S3 (from
+  cori.data.cog)
+- [`get_cog_codebook()`](https://ruralinnovation.github.io/cori.data.cog/reference/get_cog_codebook.html)
+  : Get the Census finance codebook (from cori.data.cog)
+- [`get_attribution()`](https://ruralinnovation.github.io/cori.data.cog/reference/get_attribution.html)
+  : Get source and project attribution (from cori.data.cog)
+- [`get_cog_directory()`](https://ruralinnovation.github.io/cori.data.cog/reference/get_cog_directory.html)
+  : Read the government directory (from cori.data.cog)
+- [`get_cog_coverage()`](https://ruralinnovation.github.io/cori.data.cog/reference/get_cog_coverage.html)
+  : Get source coverage and geographic assignment counts (from
+  cori.data.cog)
+
 ## FCC Broadband Data
 
 National Broadband Map and Form 477 data

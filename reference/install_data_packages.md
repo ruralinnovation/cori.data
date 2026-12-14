@@ -2,18 +2,19 @@
 
 Installs the `cori.data.*` packages that provide read/write access to
 specific public data sources on top of `cori.data`: Business Dynamics
-Statistics, Business Formation Statistics, Building Permits Survey, FCC
-broadband deployment data, Housing Unit estimates, the Integrated
-Postsecondary Education Data System, Population Estimates, and Quarterly
-Census of Employment and Wages.
+Statistics, Business Formation Statistics, Building Permits Survey,
+Census of Governments finance data, FCC broadband deployment data,
+Housing Unit estimates, the Integrated Postsecondary Education Data
+System, Population Estimates, and Quarterly Census of Employment and
+Wages.
 
 ## Usage
 
 ``` r
 install_data_packages(
-  packages = c("cori.data.bds", "cori.data.bfs", "cori.data.bps", "cori.data.fcc",
-    "cori.data.hu", "cori.data.ipeds", "cori.data.pep", "cori.data.qcew",
-    "ruraldefinitions"),
+  packages = c("cori.data.bds", "cori.data.bfs", "cori.data.bps", "cori.data.cog",
+    "cori.data.fcc", "cori.data.hu", "cori.data.ipeds", "cori.data.pep",
+    "cori.data.qcew", "ruraldefinitions"),
   ...
 )
 ```
@@ -22,7 +23,7 @@ install_data_packages(
 
 - packages:
 
-  Character vector of package names to install. Default: all eight
+  Character vector of package names to install. Default: all nine
   `cori.data.*` companion packages, plus `ruraldefinitions`.
 
 - ...:
