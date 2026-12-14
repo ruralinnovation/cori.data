@@ -1,11 +1,20 @@
 #!/usr/bin/env bash
 # enable-bucket-logging.sh — CLOSE_THE_GAP.md Phase 2
 #
-# Enables S3 server access logging on every ALLOWED_BUCKETS entry except
-# cori.data.verse (which is the log target itself -- logging it to itself
-# would create an unbounded write loop). Source list is parsed from
-# vend-credentials-stack.ts rather than hardcoded, so it cannot drift from
-# the credential-vending allowlist.
+# Enables S3 server access logging on every CORI data bucket in the account
+# (every bucket named cori.data.* plus ruraldefinitions) except
+# cori.data.verse, which is the log target itself -- logging it to itself
+# would create an unbounded write loop.
+#
+# The source list comes from the account's live bucket list, NOT from
+# ALLOWED_BUCKETS in vend-credentials-stack.ts. Logging covers every data
+# bucket; the credential-vending allowlist only controls which buckets
+# vended (anonymous) credentials can read, and is deliberately narrower.
+#
+# Log delivery also needs cori.data.verse's bucket policy to accept each
+# source bucket (aws:SourceArn in the ServerAccessLogsDelivery statement).
+# Without it S3 drops the logs silently, so this script checks the live
+# policy and refuses to configure a bucket the policy would reject.
 #
 # Idempotent: re-running is a no-op on buckets already at the target config.
 #
@@ -15,38 +24,53 @@
 
 set -euo pipefail
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-STACK_FILE="$SCRIPT_DIR/../lib/vend-credentials-stack.ts"
 TARGET_BUCKET="cori.data.verse"
 TARGET_PREFIX="logs/"
+SOURCE_PATTERN='^(cori\.data\..+|ruraldefinitions)$'
 
 DRY_RUN=false
 if [[ "${1:-}" == "--dry-run" ]]; then
   DRY_RUN=true
 fi
 
-if [[ ! -f "$STACK_FILE" ]]; then
-  echo "Cannot find $STACK_FILE" >&2
-  exit 1
-fi
-
-# Extract the ALLOWED_BUCKETS array body and pull out quoted bucket names,
-# excluding the log target itself. (Portable form -- macOS ships bash 3.2,
-# so `mapfile`/`readarray` are not available.)
+# Every matching bucket in the account, excluding the log target itself.
+# (Portable form -- macOS ships bash 3.2, so `mapfile`/`readarray` are not
+# available.)
 SOURCE_BUCKETS=()
 while IFS= read -r line; do
   SOURCE_BUCKETS+=("$line")
 done < <(
-  awk '/^const ALLOWED_BUCKETS/,/\];/' "$STACK_FILE" \
-    | grep -oE '"[a-zA-Z0-9.]+"' \
-    | tr -d '"' \
-    | grep -v "^${TARGET_BUCKET}\$"
+  aws s3api list-buckets --query 'Buckets[].Name' --output text \
+    | tr '\t' '\n' \
+    | grep -E "$SOURCE_PATTERN" \
+    | grep -v "^${TARGET_BUCKET}\$" \
+    | sort
 )
 
 if [[ ${#SOURCE_BUCKETS[@]} -eq 0 ]]; then
-  echo "Parsed zero source buckets from $STACK_FILE -- refusing to proceed" >&2
+  echo "Found zero source buckets matching $SOURCE_PATTERN -- refusing to proceed" >&2
   exit 1
 fi
+
+# Source buckets the target's bucket policy accepts log delivery from.
+TARGET_POLICY=$(aws s3api get-bucket-policy --bucket "$TARGET_BUCKET" --query Policy --output text)
+
+policy_accepts() {
+  echo "$TARGET_POLICY" | python3 -I -c '
+import fnmatch, json, sys
+bucket = sys.argv[1]
+for st in json.load(sys.stdin).get("Statement", []):
+    principal = st.get("Principal")
+    if st.get("Effect") != "Allow" or not isinstance(principal, dict) \
+            or principal.get("Service") != "logging.s3.amazonaws.com":
+        continue
+    arns = st.get("Condition", {}).get("ArnLike", {}).get("aws:SourceArn", [])
+    arns = [arns] if isinstance(arns, str) else arns
+    if any(fnmatch.fnmatchcase("arn:aws:s3:::" + bucket, a) for a in arns):
+        sys.exit(0)
+sys.exit(1)
+' "$1"
+}
 
 echo "Target: s3://${TARGET_BUCKET}/${TARGET_PREFIX}"
 echo "Source buckets (${#SOURCE_BUCKETS[@]}):"
@@ -71,6 +95,12 @@ FAILED_BUCKETS=()
 for bucket in "${SOURCE_BUCKETS[@]}"; do
   if ! aws s3api head-bucket --bucket "$bucket" >/dev/null 2>&1; then
     echo "[error]  $bucket -- bucket does not exist or is inaccessible, skipping"
+    FAILED_BUCKETS+=("$bucket")
+    continue
+  fi
+
+  if ! policy_accepts "$bucket"; then
+    echo "[error]  $bucket -- ${TARGET_BUCKET} bucket policy does not accept its logs, skipping"
     FAILED_BUCKETS+=("$bucket")
     continue
   fi
@@ -100,7 +130,7 @@ done
 
 if [[ ${#FAILED_BUCKETS[@]} -gt 0 ]]; then
   echo
-  echo "WARNING: ${#FAILED_BUCKETS[@]} bucket(s) in ALLOWED_BUCKETS could not be configured (do not exist / inaccessible):"
+  echo "WARNING: ${#FAILED_BUCKETS[@]} bucket(s) could not be configured (inaccessible, or not accepted by the ${TARGET_BUCKET} bucket policy):"
   printf '  %s\n' "${FAILED_BUCKETS[@]}"
   exit 2
 fi
