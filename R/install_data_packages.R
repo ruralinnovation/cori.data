@@ -2,8 +2,9 @@
 #'
 #' Installs the `cori.data.*` packages that provide read/write access to
 #' specific public data sources on top of `cori.data`: Business Dynamics
-#' Statistics, Business Formation Statistics, Building Permits Survey, FCC
-#' broadband deployment data, Housing Unit estimates, the Integrated
+#' Statistics, Business Formation Statistics, Building Permits Survey, Census
+#' of Governments finance data, FCC broadband deployment data, Housing Unit
+#' estimates, the Integrated
 #' Postsecondary Education Data System, Population Estimates, and Quarterly
 #' Census of Employment and Wages.
 #'
@@ -15,7 +16,7 @@
 #' to pull in the rest of the suite.
 #'
 #' @param packages Character vector of package names to install. Default:
-#'   all eight `cori.data.*` companion packages, plus `ruraldefinitions`.
+#'   all nine `cori.data.*` companion packages, plus `ruraldefinitions`.
 #' @param ... Additional arguments passed to `remotes::install_github()`.
 #'
 #' @return Invisibly, the character vector of packages installed.
@@ -33,6 +34,7 @@ install_data_packages <- function(packages = c(
                                     "cori.data.bds",
                                     "cori.data.bfs",
                                     "cori.data.bps",
+                                    "cori.data.cog",
                                     "cori.data.fcc",
                                     "cori.data.hu",
                                     "cori.data.ipeds",

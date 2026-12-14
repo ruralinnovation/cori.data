@@ -38,15 +38,15 @@ cori.data::install_data_packages()
 
 | Package | What it measures | Geography | Years |
 |------------------|------------------|------------------|------------------|
-| [cori.data.qcew](https://github.com/ruralinnovation/cori.data.qcew) | Employment & wages ([BLS QCEW](https://www.bls.gov/cew/)) | county, state | 1990–present |
 | [cori.data.bds](https://github.com/ruralinnovation/cori.data.bds) | Business dynamics ([Census BDS](https://www.census.gov/programs-surveys/bds.html)) | county, state, nation | 1978–present |
-| [cori.data.pep](https://github.com/ruralinnovation/cori.data.pep) | Population ([Census PEP](https://www.census.gov/programs-surveys/popest.html)) | county, state, nation | 2000–present |
 | [cori.data.bfs](https://github.com/ruralinnovation/cori.data.bfs) | Business applications ([Census BFS](https://www.census.gov/programs-surveys/bfs.html)) | county, state, nation | 2004–present |
 | [cori.data.bps](https://github.com/ruralinnovation/cori.data.bps) | Building permits ([Census BPS](https://www.census.gov/construction/bps/)) | county, state, nation | 2000–present |
-| [cori.data.hu](https://github.com/ruralinnovation/cori.data.hu) | Housing units ([Census HU](https://www.census.gov/programs-surveys/popest.html)) | county, state, nation | 2000–present |
-| [cori.data.ipeds](https://github.com/ruralinnovation/cori.data.ipeds) | Postsecondary education ([NCES IPEDS](https://nces.ed.gov/ipeds/)) | institution, county | 2010–present |
+| [cori.data.cog](https://github.com/ruralinnovation/cori.data.cog) | Government finance ([Census of Governments](https://www.census.gov/programs-surveys/cog.html)) | government, county | 1967, 1970–2024 |
 | [cori.data.fcc](https://github.com/ruralinnovation/cori.data.fcc) | Broadband coverage ([FCC NBM](https://broadbandmap.fcc.gov/)) | county | 2023–present |
+| [cori.data.hu](https://github.com/ruralinnovation/cori.data.hu) | Housing units ([Census HU](https://www.census.gov/programs-surveys/popest.html)) | county, state, nation | 2000–present |
 | [cori.data.ipeds](https://github.com/ruralinnovation/cori.data.ipeds) | Higher education ([NCES IPEDS](https://nces.ed.gov/ipeds/)) | county, institution | 2010–present |
+| [cori.data.pep](https://github.com/ruralinnovation/cori.data.pep) | Population ([Census PEP](https://www.census.gov/programs-surveys/popest.html)) | county, state, nation | 2000–present |
+| [cori.data.qcew](https://github.com/ruralinnovation/cori.data.qcew) | Employment & wages ([BLS QCEW](https://www.bls.gov/cew/)) | county, state | 1990–present |
 | [ruraldefinitions](https://github.com/ruralinnovation/ruraldefinitions) | Rural classifications ([OMB](https://www.census.gov/programs-surveys/metro-micro.html), [USDA ERS](https://www.ers.usda.gov/topics/rural-economy-population/rural-classifications/), [NCHS](https://www.cdc.gov/nchs/data_access/urban_rural.htm)) | county | multiple vintages |
 
 ------------------------------------------------------------------------

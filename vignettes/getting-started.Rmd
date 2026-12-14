@@ -47,6 +47,7 @@ runs across every package.
 | `cori.data.bfs` | Business applications (Census BFS) | county, state, nation | 2004–present |
 | `cori.data.bps` | Building permits (Census BPS) | county, metro | 1980–present |
 | `cori.data.hu` | Housing units (Census HU) | county, state, nation | 2000–present |
+| `cori.data.cog` | Government finance (Census of Governments) | government, county | 1967, 1970–2024 |
 | `cori.data.fcc` | Broadband coverage (FCC NBM) | county | 2023–present |
 | `cori.data.ipeds` | Higher education (NCES IPEDS) | county, institution | 2010–present |
 | `ruraldefinitions` | Rural classifications | county | multiple vintages |
@@ -56,7 +57,7 @@ runs across every package.
 Every package uses the same four parameters. Once you learn the pattern
 once, you know it everywhere.
 
-```{r interface}
+```{r interface, eval = FALSE}
 library(cori.data.qcew)
 library(cori.data.pep)
 library(cori.data.bds)

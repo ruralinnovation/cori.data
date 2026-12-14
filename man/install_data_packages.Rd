@@ -5,15 +5,15 @@
 \title{Install the cori.data.* companion packages}
 \usage{
 install_data_packages(
-  packages = c("cori.data.bds", "cori.data.bfs", "cori.data.bps", "cori.data.fcc",
-    "cori.data.hu", "cori.data.ipeds", "cori.data.pep", "cori.data.qcew",
-    "ruraldefinitions"),
+  packages = c("cori.data.bds", "cori.data.bfs", "cori.data.bps", "cori.data.cog",
+    "cori.data.fcc", "cori.data.hu", "cori.data.ipeds", "cori.data.pep",
+    "cori.data.qcew", "ruraldefinitions"),
   ...
 )
 }
 \arguments{
 \item{packages}{Character vector of package names to install. Default:
-all eight \verb{cori.data.*} companion packages, plus \code{ruraldefinitions}.}
+all nine \verb{cori.data.*} companion packages, plus \code{ruraldefinitions}.}
 
 \item{...}{Additional arguments passed to \code{remotes::install_github()}.}
 }
@@ -23,8 +23,9 @@ Invisibly, the character vector of packages installed.
 \description{
 Installs the \verb{cori.data.*} packages that provide read/write access to
 specific public data sources on top of \code{cori.data}: Business Dynamics
-Statistics, Business Formation Statistics, Building Permits Survey, FCC
-broadband deployment data, Housing Unit estimates, the Integrated
+Statistics, Business Formation Statistics, Building Permits Survey, Census
+of Governments finance data, FCC broadband deployment data, Housing Unit
+estimates, the Integrated
 Postsecondary Education Data System, Population Estimates, and Quarterly
 Census of Employment and Wages.
 }
