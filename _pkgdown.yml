@@ -35,6 +35,23 @@ reference:
   - cori.data.bps::get_building_permits
   - cori.data.bps::get_bps_codebook
 
+- title: Census of Governments (COG)
+  desc: Government finance (revenue, expenditures, taxes, service charges, debt, and assets) from the Census of Governments (1967, 1970-2024)
+  contents:
+  - cori.data.cog::get_government_revenue
+  - cori.data.cog::get_government_expenditures
+  - cori.data.cog::get_government_taxes
+  - cori.data.cog::get_government_service_charges
+  - cori.data.cog::get_government_debt
+  - cori.data.cog::get_government_assets
+  - cori.data.cog::read_cog
+  - cori.data.cog::read_cog_source
+  - cori.data.cog::download_cog_snapshot
+  - cori.data.cog::get_cog_codebook
+  - cori.data.cog::get_attribution
+  - cori.data.cog::get_cog_directory
+  - cori.data.cog::get_cog_coverage
+
 - title: FCC Broadband Data
   desc: National Broadband Map and Form 477 data
   contents:
